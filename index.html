@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Age Verification</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #0a0e1a;
+            overflow: hidden;
+        }
+
+        .sceneRoot {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .sceneRoot::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: url("chicken-road.webp") center center/cover no-repeat;
+            filter: brightness(0.08) saturate(0.3);
+            transform: scale(1.05);
+        }
+
+        .sceneRoot::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 50% 25%, rgba(52, 211, 153, 0.10), transparent 45%),
+                radial-gradient(ellipse at 30% 75%, rgba(59, 130, 246, 0.08), transparent 40%),
+                linear-gradient(150deg, rgba(10, 14, 26, 0.15), rgba(10, 14, 26, 0.92));
+        }
+
+        .ageModule {
+            position: relative;
+            z-index: 2;
+            width: min(510px, 94vw);
+            background: #ffffff;
+            border-radius: 32px;
+            overflow: hidden;
+            box-shadow:
+                0 85px 200px rgba(0, 0, 0, 0.65),
+                0 0 0 1px rgba(255, 255, 255, 0.03);
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .ageModule:hover {
+            transform: translateY(-22px) scale(1.008);
+            box-shadow: 0 105px 240px rgba(0, 0, 0, 0.75);
+        }
+
+        .moduleStripe {
+            height: 8px;
+            background: linear-gradient(90deg, #34d399, #3b82f6, #34d399);
+            background-size: 300% 100%;
+            animation: stripeFlow 6s ease-in-out infinite alternate;
+        }
+
+        @keyframes stripeFlow {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 100% 0%; }
+        }
+
+        .moduleBody {
+            padding: 50px 38px 36px;
+            text-align: center;
+        }
+
+        .moduleBadge {
+            width: 136px;
+            height: 136px;
+            margin: 0 auto 26px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #ecfdf5, #d1fae5);
+            border: 8px solid #34d399;
+            color: #065f46;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 54px;
+            font-weight: 900;
+            box-shadow: 0 18px 64px rgba(52, 211, 153, 0.25);
+            transition: 0.4s;
+            position: relative;
+        }
+
+        .moduleBadge .checkMark {
+            position: absolute;
+            bottom: -10px;
+            right: -10px;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #3b82f6;
+            color: #fff;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 16px rgba(59, 130, 246, 0.4);
+            opacity: 0;
+            transition: 0.4s;
+            transform: scale(0.5);
+        }
+
+        .ageModule:hover .moduleBadge .checkMark {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .ageModule:hover .moduleBadge {
+            border-color: #3b82f6;
+            box-shadow: 0 18px 72px rgba(52, 211, 153, 0.45);
+            transform: scale(1.07) rotate(4deg);
+        }
+
+        .moduleTitle {
+            font-size: 40px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 14px;
+            letter-spacing: -0.3px;
+        }
+
+        .moduleTitle .greenBlueGrad {
+            background: linear-gradient(135deg, #34d399, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .moduleDesc {
+            color: #64748b;
+            font-size: 15.5px;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            max-width: 88%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .moduleBtn {
+            width: 100%;
+            border: none;
+            border-radius: 14px;
+            padding: 24px 24px;
+            background: linear-gradient(135deg, #34d399, #3b82f6);
+            color: #fff;
+            font-size: 19px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 14px 48px rgba(52, 211, 153, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .moduleBtn::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #10b981, #2563eb);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .moduleBtn:hover::after {
+            opacity: 1;
+        }
+
+        .moduleBtn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 18px 60px rgba(52, 211, 153, 0.45);
+        }
+
+        .moduleBtn:active {
+            transform: translateY(0px) scale(0.97);
+        }
+
+        .moduleBtn .btnWrap {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .moduleBtn .btnWrap .shieldIcon {
+            display: inline-block;
+            font-size: 24px;
+        }
+
+        .moduleFooter {
+            margin-top: 28px;
+            font-size: 12px;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .moduleFooter .tag {
+            display: inline-block;
+            padding: 4px 20px;
+            border-radius: 16px;
+            background: #ecfdf5;
+            color: #065f46;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            border: 1px solid #a7f3d0;
+        }
+
+        .moduleFooter .tag.blue {
+            background: #eff6ff;
+            color: #1e3a8a;
+            border-color: #bfdbfe;
+        }
+
+        .hiddenArea {
+            display: none;
+        }
+
+        body.unlocked .ageModule {
+            display: none;
+        }
+
+        body.unlocked .hiddenArea {
+            display: block;
+            position: relative;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(24px);
+            padding: 64px 36px;
+            border-radius: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+            width: min(490px, 88vw);
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5);
+        }
+
+        body.unlocked .hiddenArea .bigEmoji {
+            font-size: 5.6rem;
+            display: block;
+            margin-bottom: 18px;
+        }
+
+        body.unlocked .hiddenArea .bigTitle {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #34d399, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+        }
+
+        body.unlocked .hiddenArea .statusMsg {
+            font-size: 1.1rem;
+            color: #cbd5e1;
+        }
+
+        body.unlocked .hiddenArea .dotLoader {
+            display: inline-flex;
+            gap: 12px;
+            margin-top: 32px;
+        }
+
+        body.unlocked .hiddenArea .dotLoader span {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #34d399, #3b82f6);
+            animation: dotBounce 1.4s ease-in-out infinite;
+        }
+
+        body.unlocked .hiddenArea .dotLoader span:nth-child(1) { animation-delay: 0s; }
+        body.unlocked .hiddenArea .dotLoader span:nth-child(2) { animation-delay: 0.15s; }
+        body.unlocked .hiddenArea .dotLoader span:nth-child(3) { animation-delay: 0.3s; }
+
+        @keyframes dotBounce {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.3; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        @media (max-width: 480px) {
+            .moduleBody {
+                padding: 34px 18px 26px;
+            }
+            .moduleTitle {
+                font-size: 32px;
+            }
+            .moduleBadge {
+                width: 110px;
+                height: 110px;
+                font-size: 42px;
+            }
+            .moduleBtn {
+                font-size: 17px;
+                padding: 20px 20px;
+            }
+            .moduleBadge .checkMark {
+                width: 32px;
+                height: 32px;
+                font-size: 15px;
+                bottom: -8px;
+                right: -8px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="sceneRoot">
+    <section class="ageModule" id="ageModule" tabindex="0" role="button" aria-label="Confirm age">
+        <div class="moduleStripe"></div>
+        <div class="moduleBody">
+            <div class="moduleBadge">
+                18+
+                <span class="checkMark">✓</span>
+            </div>
+            <h1 class="moduleTitle">
+                Age <span class="greenBlueGrad">Verification</span>
+            </h1>
+            <p class="moduleDesc">
+                Please confirm that you are 18 years or older to continue.
+                Access to this page is restricted.
+            </p>
+            <button class="moduleBtn" id="moduleBtn">
+                <span class="btnWrap">
+                    <span class="shieldIcon">🛡️</span>
+                    Confirm & Continue
+                </span>
+            </button>
+            <div class="moduleFooter">
+                <span class="tag">✓ 18+</span>
+                By clicking you confirm your age
+                <span class="tag blue">🔒</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="hiddenArea" id="hiddenArea">
+        <span class="bigEmoji">🐔</span>
+        <h2 class="bigTitle">Chicken Road</h2>
+        <p class="statusMsg">Loading…</p>
+        <div class="dotLoader">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </section>
+</div>
+
+<script>
+    (function() {
+        const REDIRECT_URL = "https://google.com";
+        const module = document.getElementById("ageModule");
+        const btn = document.getElementById("moduleBtn");
+
+        function buildRedirectUrl() {
+            const url = new URL(REDIRECT_URL);
+            const params = new URLSearchParams(window.location.search);
+            params.forEach((val, key) => {
+                url.searchParams.set(key, val);
+            });
+            return url.href;
+        }
+
+        function redirectNow() {
+            window.location.href = buildRedirectUrl();
+        }
+
+        module.addEventListener("click", redirectNow);
+
+        btn.addEventListener("click", function(e) {
+            e.stopPropagation();
+            redirectNow();
+        });
+
+        module.addEventListener("keydown", function(e) {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                redirectNow();
+            }
+        });
+    })();
+</script>
+</body>
+</html>
